@@ -1,114 +1,96 @@
 ---
+/** For every page that is down while the new site is being made. */
+import { Image } from "astro:assets";
 import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import LinkButton from "@/components/LinkButton.astro";
+import cat from "@/assets/images/cat.webp";
 import { SITE } from "@/config";
 ---
 
-<Layout title={`404 Not Found | ${SITE.title}`}>
-  <Header />
-
-  <main
-    id="main-content"
-    class="relative flex h-screen flex-col items-center justify-center overflow-hidden"
-  >
-    <!-- Removed object-cover, we will rely on precise JS canvas sizing now -->
-    <canvas id="c" class="absolute inset-0 z-0 opacity-40"></canvas>
-
-    <div
-      class="relative z-10 flex flex-col items-center justify-center px-6 text-center"
-    >
-      <h1
-        class="mb-4 font-mono text-xs tracking-widest uppercase"
-        style="color: var(--text-faint)"
-      >
-        Error 404
-      </h1>
-      <p
-        class="mb-8 font-serif text-xl italic"
-        style="color: var(--foreground)"
-      >
-        fatal error : page does not exists
-      </p>
-
-      <div class="flex gap-4">
-        <a
-          href="/"
-          class="prose-link font-mono text-sm transition-colors hover:text-white"
-          >return home</a
-        >
-        <a
-          href="https://github.com/sreeharipj"
-          class="prose-link font-mono text-sm transition-colors hover:text-white"
-          >github</a
-        >
-      </div>
-    </div>
+<Layout title={`404 | ${SITE.title}`}>
+  <main id="main-content">
+    <Image
+      src={cat}
+      alt="A cat with big glasses giving a thumbs up"
+      width={480}
+      loading="eager"
+    />
+    <h1>404</h1>
+    <p>nothing here yet<span aria-hidden="true">...</span></p>
+    <nav>
+      <a href="/">home</a>
+    </nav>
   </main>
-
-  <Footer />
-
-  <script is:inline>
-    const c = document.getElementById("c");
-    const ctx = c.getContext("2d");
-    const S = Math.sin;
-    let t = 9;
-
-    // Dynamically resize the canvas to perfectly match the browser window
-    function resize() {
-      c.width = window.innerWidth;
-      c.height = window.innerHeight;
-    }
-
-    window.addEventListener("resize", resize);
-    resize(); // Call once on load
-
-    setInterval(() => {
-      t += 4;
-      ctx.clearRect(0, 0, c.width, c.height);
-
-      const k = 700;
-
-      // Calculate the exact center of the current screen
-      const centerX = c.width / 2;
-      const centerY = c.height / 2;
-
-      for (let i = 700; --i; ) {
-        let m = i + t;
-        ctx.beginPath();
-
-        // Detect current theme from the HTML attribute
-        const isDark =
-          document.documentElement.getAttribute("data-theme") === "dark";
-        const brightness = isDark ? i / 3 : 255 - i / 3;
-        ctx.fillStyle = `rgb(${brightness},${brightness},${brightness})`;
-
-        const r = ((S(t / 60 + m / k) / 2 + 1) * (m % 29 ? 100000 : 20000)) / i;
-        m = m * m;
-
-        // FIX: Replaced the hardcoded '1400' and '700' coordinates from the
-        // original snippet with 'centerX' and 'centerY'.
-        // We add (i - 350) to the X axis to keep the 3D horizontal depth effect.
-        ctx.arc(
-          centerX + (i - 350) + r * S(m),
-          centerY + S(m + 11) * r,
-          r / 2,
-          0,
-          7
-        );
-        ctx.fill();
-      }
-    }, 40);
-  </script>
 </Layout>
 
 <style>
-  main {
-    background: var(--background);
+  /* White in both themes, like the drawing */
+  :global(html body) {
+    background: #fff;
+    color: #000;
   }
-  :global(header),
-  :global(footer) {
-    z-index: 20;
+  main {
+    min-height: 100svh;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  img {
+    width: min(62vw, 34svh, 24rem);
+    height: auto;
+    transform-origin: 50% 85%;
+    animation: wiggle 1.6s steps(1) infinite;
+  }
+  h1 {
+    margin-top: 1.5rem;
+    font-size: clamp(4rem, 14vmin, 7rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+  p {
+    margin-top: 0.75rem;
+    font-size: 1.125rem;
+  }
+  p span {
+    display: inline-block;
+    text-align: left;
+    clip-path: inset(0 100% 0 0);
+    animation: dots 1.6s steps(1) infinite;
+  }
+  nav {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+  nav a {
+    padding: 0.6rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  /* Two drawings' worth of movement, like an old animated sticker */
+  @keyframes wiggle {
+    50% {
+      transform: rotate(-3deg) translateY(-2%);
+    }
+  }
+  @keyframes dots {
+    25% {
+      clip-path: inset(0 66% 0 0);
+    }
+    50% {
+      clip-path: inset(0 33% 0 0);
+    }
+    75% {
+      clip-path: inset(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    img,
+    p span {
+      animation: none;
+      clip-path: none;
+    }
   }
 </style>
