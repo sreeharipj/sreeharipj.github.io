@@ -1,0 +1,339 @@
+---
+/**
+ * Claude (a chef, tossing a web page like a pancake) and Sreehari (a cat,
+ * hitting a keyboard) at one counter. Each letter below is one pixel. The
+ * parts that move are drawn separately.
+ */
+const COLOURS: Record<string, string> = {
+  "#": "#08080b", // outlines
+  w: "#ffffff",
+  b: "#bad8fe", // the cat's shade
+  d: "#799bcb",
+  p: "#f88b95",
+  o: "#fd7c54", // Claude
+  s: "#d25d3a",
+  h: "#fbf6f2", // hat
+  g: "#e2d7d1",
+  k: "#221d23", // pan
+  m: "#3f393b",
+  y: "#fbc547",
+  r: "#6e1f14", // the new site's red
+};
+
+/** One path for each colour of a drawing whose top left is at x, y. */
+const draw = (x: number, y: number, drawing: string) => {
+  const paths: Record<string, string> = {};
+  drawing
+    .trim()
+    .split("\n")
+    .forEach((line, row) => {
+      for (const { 0: run, index } of line.trim().matchAll(/([^.])\1*/g))
+        paths[run[0]] =
+          (paths[run[0]] ?? "") +
+          `M${x + index} ${y + row}h${run.length}v1h-${run.length}z`;
+    });
+  return Object.entries(paths).map(([key, d]) => ({ d, fill: COLOURS[key] }));
+};
+
+const hat = draw(
+  2,
+  0,
+  `
+  .......hhhh.....
+  ..hhh.hhhhhh....
+  .hhhhghhhhhhghh.
+  ghhhhhhhhhhhhhhh
+  ghhhhhghhhhhghhh
+  .ghhhhgghhhgghh.
+  ..gggggggggggg..
+  ..ghhhhhhhhhhg..
+  ..gggggggggggg..`
+);
+const body = draw(
+  0,
+  9,
+  `
+  ....ssoooooooooo.
+  ...ssoooooooooooo
+  ...ssoooooooooooo
+  ...ssoooooooooooo
+  ...ssoooooooooooo
+  .sooooooooooooooo
+  ssooooooooooooooo
+  sssssoooooooooooo
+  ...ssoooooooooooo
+  ...ssoooooooooooo
+  ...ssssssssssosso`
+);
+const legs = draw(
+  4,
+  20,
+  `
+  so.so...so.so
+  so.so...so.so`
+);
+const pan = draw(
+  17,
+  13,
+  `
+  .....mmmmmmmmm
+  oooo.kkkkkkkkk
+  oommmmkkkkkkk.
+  oos...kkkkkk..`
+);
+// A tiny web page, and how it looks from the side
+const page = draw(
+  23,
+  5,
+  `
+  #######
+  #rrrrr#
+  #wwwww#
+  #wkkww#
+  #wwwww#
+  #wkkkw#
+  #######`
+);
+const side = draw(
+  23,
+  11,
+  `
+  #######
+  #rrrrr#`
+);
+
+const CAT = 35;
+const cat = draw(
+  CAT,
+  1,
+  `
+  ........#......................
+  .......#b#..............#......
+  .......#bb#............#b#.....
+  .......#wbb######.....#bb#.....
+  .......#wwbbbbbbb#####bwbb#....
+  .......#wbwwwwwwwbbbbbwwwb#....
+  ......#wwwwwwwwwwwwwwwwwwb#....
+  ......#wwwwwwwwwwwwwwwwwwb#....
+  .....#wwwwwwwwwwwwwwwwwwbb#....
+  .....#wwwwwwwwwwwwwwwwwbbbb#...
+  ....#wbw##wwwwwwwwwwwbbbbbbb#..
+  ...#wwbw##wwwwwww##wbbbbbdbbb#.
+  ...#wwwbwwwwwwwww##wbbbbb#bdbb#
+  ...#bbwbwb#w#w#wwwwbbbbbbb#dbb#
+  ...#bbbbbw##w##wwwbbbbbbbbw#db#
+  ...#bbdbbbbbbbbbbbbbbbbbbbbwbb#
+  ...#bbddbbbbbbbbbbbddbbbbbbbbb#
+  ...#dddddddddddddddddddddddddd#`
+);
+const paw = `
+  .####.
+  #wwww#
+  #wpbpw
+  #bbbbb
+  #pbppb
+  .#bppb
+  ..#bbb`;
+const left = draw(CAT, 11, paw);
+const right = draw(CAT + 20, 12, paw);
+const keyboard = draw(
+  CAT + 1,
+  19,
+  `
+  .###########################.
+  #gwgwgwgwgwgwgwgwgwgwgwgwgwg#
+  #############################`
+);
+
+// Crumbs in the pan: where each one is, and when it jumps
+const crumbs = [
+  [22, 11, 0],
+  [25, 10, 0.13],
+  [28, 10, 0.05],
+  [30, 11, 0.2],
+];
+---
+
+<svg
+  viewBox="-1 -4 68 27"
+  shape-rendering="crispEdges"
+  role="img"
+  aria-label="Claude as a chef, tossing a small web page in a pan, next to a cat typing"
+>
+  <g class="bob">
+    {body.map(p => <path {...p} />)}
+    <path
+      d="M7.5 11h1.5v3h-1.5zM14.5 12h1.5v2h-1.5zM14 10.5h1.5v1h-1.5zM15.5 10h.75v1h-.75z"
+      fill={COLOURS["#"]}></path>
+    <g class="hat">{hat.map(p => <path {...p} />)}</g>
+  </g>
+  {legs.map(p => <path {...p} />)}
+  {
+    crumbs.map(([x, y, late]) => (
+      <rect
+        class="crumb"
+        x={x}
+        y={y}
+        width="1"
+        height="1"
+        fill={COLOURS.y}
+        style={`animation-delay:${late}s`}
+      />
+    ))
+  }
+  <g class="side">{side.map(p => <path {...p} />)}</g>
+  <g class="page">{page.map(p => <path {...p} />)}</g>
+  <g class="pan">{pan.map(p => <path {...p} />)}</g>
+
+  {cat.map(p => <path {...p} />)}
+  {keyboard.map(p => <path {...p} />)}
+  <g class="paw">{left.map(p => <path {...p} />)}</g>
+  <g class="paw other">{right.map(p => <path {...p} />)}</g>
+
+  <path d="M-1 22h68v1h-68z" fill={COLOURS["#"]}></path>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Everything jumps by whole pixels, like an old game */
+  .bob {
+    animation: bob 1.8s steps(1) infinite;
+  }
+  .hat {
+    animation: hat 1.8s steps(1) infinite;
+  }
+  .pan {
+    animation: pan 1.8s steps(1) infinite;
+  }
+  .side {
+    animation: side 1.8s steps(1) infinite;
+  }
+  .page {
+    animation: page 1.8s steps(1) infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+  }
+  .crumb {
+    animation: crumb 1.8s steps(1) infinite;
+  }
+  .paw {
+    animation: tap 0.36s steps(1) infinite;
+  }
+  .other {
+    animation-delay: -0.18s;
+  }
+  @keyframes bob {
+    0%,
+    70% {
+      transform: translateY(1px);
+    }
+    12%,
+    82% {
+      transform: none;
+    }
+  }
+  @keyframes hat {
+    12% {
+      transform: translateY(-1px);
+    }
+    24% {
+      transform: none;
+    }
+  }
+  @keyframes pan {
+    0%,
+    76% {
+      transform: translateY(1px);
+    }
+    10% {
+      transform: translateY(-2px);
+    }
+    22%,
+    88% {
+      transform: none;
+    }
+  }
+  @keyframes side {
+    0%,
+    76% {
+      transform: translateY(1px);
+    }
+    10% {
+      transform: translateY(-3px);
+    }
+    18% {
+      opacity: 0;
+    }
+    68% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+    88% {
+      transform: none;
+    }
+  }
+  @keyframes page {
+    18% {
+      opacity: 1;
+      transform: translateY(-4px);
+    }
+    27% {
+      opacity: 1;
+      transform: translateY(-7px) rotate(90deg);
+    }
+    38% {
+      opacity: 1;
+      transform: translateY(-8px) rotate(180deg);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-7px) rotate(270deg);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(-4px) rotate(360deg);
+    }
+    68% {
+      opacity: 0;
+    }
+  }
+  @keyframes crumb {
+    10% {
+      transform: translateY(-3px);
+    }
+    18% {
+      transform: translateY(-6px);
+    }
+    28%,
+    42% {
+      transform: translateY(-8px);
+    }
+    34% {
+      transform: translateY(-9px);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+    58% {
+      transform: translateY(-2px);
+    }
+    66% {
+      transform: none;
+    }
+  }
+  @keyframes tap {
+    50% {
+      transform: translateY(2px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg * {
+      animation: none !important;
+    }
+  }
+</style>

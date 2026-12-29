@@ -1,19 +1,13 @@
 ---
 /** A placeholder while the new site is being made. The old pages still work. */
-import { Image } from "astro:assets";
 import Layout from "@/layouts/Layout.astro";
-import cat from "@/assets/images/cat.webp";
+import Kitchen from "@/components/Kitchen.astro";
 import { SOCIAL_LINKS } from "@/config";
 ---
 
 <Layout>
   <main id="main-content">
-    <Image
-      src={cat}
-      alt="A cat with big glasses giving a thumbs up"
-      width={480}
-      loading="eager"
-    />
+    <div class="kitchen"><Kitchen /></div>
     <h1>Claude and me are working on a pretty website</h1>
     <p>please wait<span aria-hidden="true">...</span></p>
     <nav>
@@ -39,15 +33,12 @@ import { SOCIAL_LINKS } from "@/config";
     justify-content: center;
     text-align: center;
   }
-  img {
-    width: min(62vw, 42svh, 24rem);
-    height: auto;
-    transform-origin: 50% 85%;
-    animation: wiggle 1.6s steps(1) infinite;
+  .kitchen {
+    width: min(100%, 85svh, 46rem);
   }
   h1 {
     max-width: 22ch;
-    margin-top: 1.5rem;
+    margin-top: 2rem;
     font-size: clamp(1.5rem, 5vmin, 2.5rem);
     font-weight: 700;
     line-height: 1.2;
@@ -73,12 +64,6 @@ import { SOCIAL_LINKS } from "@/config";
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  /* Two drawings' worth of movement, like an old animated sticker */
-  @keyframes wiggle {
-    50% {
-      transform: rotate(-3deg) translateY(-2%);
-    }
-  }
   @keyframes dots {
     25% {
       clip-path: inset(0 66% 0 0);
@@ -91,7 +76,6 @@ import { SOCIAL_LINKS } from "@/config";
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    img,
     p span {
       animation: none;
       clip-path: none;
